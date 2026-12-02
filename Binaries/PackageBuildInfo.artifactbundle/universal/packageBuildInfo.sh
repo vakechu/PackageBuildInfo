@@ -132,17 +132,17 @@ extension PackageBuild {
         if tag == nil,
             digest.isEmpty
         {
-            return "dirty"
+            return \"dirty\"
         }
         guard tag != nil else {
             return String(commit.prefix(8))
         }
         var desc = tag!
         if countSinceTag != 0 {
-            desc += "-" + String(countSinceTag) + "-g" + commit.prefix(7)
+            desc += \"-\" + String(countSinceTag) + \"-g\" + commit.prefix(7)
         }
         if isDirty {
-            desc += "-dirty"
+            desc += \"-dirty\"
         }
         return desc
     }
