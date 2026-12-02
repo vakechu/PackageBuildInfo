@@ -101,7 +101,7 @@ echo "/////
 import Foundation
 
 public struct PackageBuild: Sendable {
-    let buildDate: Date            // build date
+    let buildDate: Date     // build date
     let isDirty: Bool       // Dirty build - git directory is't clean.
     let timeStamp: Date     // Time of last commit
     let timeZone: TimeZone  // Time Zone
@@ -114,6 +114,7 @@ public struct PackageBuild: Sendable {
     var commit: String {
         digest.reduce(\"\") { \$0 + String(format: \"%02x\", \$1) }
     }
+    
     static let info = PackageBuild(
                               buildDate: Date(timeIntervalSince1970: $buildDate),
                               isDirty: $isDirty,
@@ -124,4 +125,26 @@ public struct PackageBuild: Sendable {
                               countSinceTag: $countSinceTag,
                               branch: $branch,
                               digest: $digestS)
-}" >"$2"
+}
+
+extension PackageBuild {
+    var versionSummary: String {
+        if tag == nil,
+            digest.isEmpty
+        {
+            return "dirty"
+        }
+        guard tag != nil else {
+            return String(commit.prefix(8))
+        }
+        var desc = tag!
+        if countSinceTag != 0 {
+            desc += "-" + String(countSinceTag) + "-g" + commit.prefix(7)
+        }
+        if isDirty {
+            desc += "-dirty"
+        }
+        return desc
+    }
+}
+" >"$2"
